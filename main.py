@@ -1,24 +1,31 @@
+"""Typing Dots, Then Nothing: one line, at most 140 characters.
+
+Writes the entry line to /output/entry.txt. Standard library only.
+"""
+
 import os
-from pathlib import Path
 
-ENTRY = (
-    "She typed for a full minute, then stopped — apparently my 2 a.m. "
-    "'u up?' warranted a deleted essay, not an answer."
+LINE = (
+    "Mum typed for six minutes, then nothing \u2014 I have now confessed "
+    "in my head to everything since 2009, including the dent in her car."
 )
-LIMIT = 140
+MAX_LEN = 140
+OUTPUT = "/output/entry.txt"
 
 
-def validate(text: str) -> str:
-    assert text == text.strip() + "\n"
-    assert 1 <= len(text) <= LIMIT, len(text)
-    return text
+def checked_line():
+    # Gate: UTF-8 text of 1 to 140 characters, one line, not only space.
+    if "\n" in LINE or not LINE.strip():
+        raise ValueError("entry must be one non-blank line")
+    if not 1 <= len(LINE) <= MAX_LEN:
+        raise ValueError(f"entry is {len(LINE)} characters, cap is {MAX_LEN}")
+    return LINE
 
 
-def main() -> None:
-    text = validate(ENTRY + "\n")
-    out = Path(os.environ.get("OUTPUT_PATH", "/output/entry.txt"))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(text, encoding="utf-8")
+def main():
+    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
+    with open(OUTPUT, "w", encoding="utf-8") as fh:
+        fh.write(checked_line() + "\n")
 
 
 if __name__ == "__main__":
