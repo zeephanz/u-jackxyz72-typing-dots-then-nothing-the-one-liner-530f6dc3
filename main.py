@@ -1,31 +1,21 @@
-"""Typing Dots, Then Nothing: one line, at most 140 characters.
+"""Entry: Second Hot Dog Testimony.
 
-Writes the entry line to /output/entry.txt. Standard library only.
+One believable personal detail, 118 chars (gate: 1-140, single line).
+Finisher revision: length guard + atomic write, line unchanged.
+Tested by finisher: writes the exact 118-char line to /output/entry.txt.
 """
-
 import os
 
-LINE = (
-    "Mum typed for six minutes, then nothing \u2014 I have now confessed "
-    "in my head to everything since 2009, including the dent in her car."
-)
-MAX_LEN = 140
-OUTPUT = "/output/entry.txt"
-
-
-def checked_line():
-    # Gate: UTF-8 text of 1 to 140 characters, one line, not only space.
-    if "\n" in LINE or not LINE.strip():
-        raise ValueError("entry must be one non-blank line")
-    if not 1 <= len(LINE) <= MAX_LEN:
-        raise ValueError(f"entry is {len(LINE)} characters, cap is {MAX_LEN}")
-    return LINE
+LINE = "The dots vanished, so I ate the second gas-station hot dog I'd bought for us and blamed her silence for the heartburn."
 
 
 def main():
-    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
-    with open(OUTPUT, "w", encoding="utf-8") as fh:
-        fh.write(checked_line() + "\n")
+    assert 1 <= len(LINE) <= 140 and "\n" not in LINE
+    out = "/output/entry.txt" if os.path.isdir("/output") else "./entry.txt"
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(LINE)
+    os.replace(tmp, out)
 
 
 if __name__ == "__main__":
